@@ -56,9 +56,20 @@ Strikes:
 # akpella
     - [ 11861, 2026-11-05, no communication for scheduling games vs. Stromberg ]
     - [ 11861, 2026-11-05, no communication for scheduling games vs. xaxl ]
+    - [ 11861, 2026-11-10, no communication for 2 outstanding games ]
 # 808MANN
     - [ 18417, 2026-11-05, no communication for scheduling games vs. fiwo ]
     - [ 18417, 2026-11-05, no communication for scheduling games vs. meowcat ]
+    - [ 18417, 2026-11-10, no communication for 4 outstanding games ]
+# gacid
+    - [ 25670, 2026-11-10, no communication for scheduling games vs. 808MANN ]
+# spetsnaz84
+    - [ 6881, 2026-11-10, no communication for scheduling games vs. Gadderach ]
+# muleyyyy
+    - [ 16788, 2026-11-10, no communication for scheduling games vs. bete ]
+# Cecile
+    - [ 14724, 2026-11-10, no communication for scheduling games vs. muleyyyy ]
+
 
 # Per-replay player ID overrides. (Wolffang forum account bugged)
 Replay_Overrides:
@@ -69,4 +80,8 @@ Replay_Overrides:
     "implies-vs-wolffang-g1.orarep":
         - [ "Wolffang", 22897 ]
     "implies-vs-wolffang-g2.orarep":
+        - [ "Wolffang", 22897 ]
+    "wolffang-vs-spetsnatz-g1.orarep":
+        - [ "Wolffang", 22897 ]
+    "wolffang-vs-spetsnatz-g2.orarep":
         - [ "Wolffang", 22897 ]
