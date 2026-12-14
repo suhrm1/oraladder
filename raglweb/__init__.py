@@ -268,13 +268,15 @@ def _get_player_info(db, profile_id):
         dict(pid=profile_id),
     )
     row = cur.fetchone()
+    cur.close()
+    if row is None:
+        abort(404)
     player_info = dict(
         profile_name=row["profile_name"],
         avatar_url=row["avatar_url"],
         division=row["division"],
         status=row["status"],
     )
-    cur.close()
     return player_info
 
 

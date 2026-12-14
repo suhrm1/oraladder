@@ -15,6 +15,7 @@ Divisions:
         - [ 20510, Amelza ]
         - [ 6766, ZxGanon ]
         - [ 6748, Orb ]
+        - [ 22706, gg ]
 
     Minions:
         - [ 15428, bete ]
@@ -47,6 +48,8 @@ Divisions:
 Forfeit:
     - 18359 # goldie
     - 8869 # Sigil
+    - 16814 # Gargamel
+    - 24123 # dark
 
 # Maximum number of strikes before a player is automatically disqualified (SF).
 Strike_Limit: 3
@@ -63,12 +66,27 @@ Strikes:
     - [ 18417, 2026-11-10, no communication for 4 outstanding games ]
 # gacid
     - [ 25670, 2026-11-10, no communication for scheduling games vs. 808MANN ]
+    - [ 25670, 2026-11-10, no communication for scheduling games vs. Gadderach ]
+    - [ 25670, 2026-11-17, no communication for scheduling remaining games ]
 # spetsnaz84
     - [ 6881, 2026-11-10, no communication for scheduling games vs. Gadderach ]
+# Gadderach
+    - [ 21158, 2026-11-10, no communication for scheduling games vs. spetsnaz84 ]
+    - [ 21158, 2026-11-10, no communication for scheduling games vs. gacid ]
+    - [ 21158, 2026-11-17, no communication for scheduling games vs. spetsnaz84 ]
 # muleyyyy
     - [ 16788, 2026-11-10, no communication for scheduling games vs. bete ]
 # Cecile
     - [ 14724, 2026-11-10, no communication for scheduling games vs. muleyyyy ]
+# ERWARLORD
+    - [ 9372, 2026-11-17, no communication for scheduling games vs. gacid ]
+    - [ 9372, 2026-11-17, no communication for scheduling games vs. meowcat ]
+    - [ 9372, 2026-11-17, no communication for scheduling games vs. 1997cui ]
+# Amelza
+    - [ 20510, 2026-11-24, no communication for scheduling games vs. Mint ]
+    - [ 20510, 2026-11-24, no communication for scheduling games vs. Upps ]
+    - [ 20510, 2026-11-24, no communication for scheduling games vs. Orb ]
+
 
 
 # Per-replay player ID overrides. (Wolffang forum account bugged)
@@ -84,4 +102,20 @@ Replay_Overrides:
     "wolffang-vs-spetsnatz-g1.orarep":
         - [ "Wolffang", 22897 ]
     "wolffang-vs-spetsnatz-g2.orarep":
+        - [ "Wolffang", 22897 ]
+    "wolff-vs-meokat-g1.orarep":
+        - [ "Wolffang", 22897 ]
+    "wolff-vs-meokat-g2.orarep":
+        - [ "Wolffang", 22897 ]
+    "wolffang-vs-cui-g1.orarep":
+        - [ "Wolffang", 22897 ]
+    "wolffang-vs-cui-g2.orarep":
+        - [ "Wolffang", 22897 ]
+    "strom-vs-xaxl-g1.orarep":
+        - [ "GantLno", 17645 ]
+    "strom-vs-xaxl-g2.orarep":
+        - [ "GantLno", 17645 ]
+    "wolff-vs-svedski-g1.orarep":
+        - [ "Wolffang", 22897 ]
+    "wolff-vs-svedski-g2.orarep":
         - [ "Wolffang", 22897 ]
