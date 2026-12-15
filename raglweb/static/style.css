@@ -193,6 +193,18 @@ td.map {
 	text-align: left;
 }
 
+td.replays {
+	white-space: nowrap;
+}
+
+td.replays a {
+	margin-right: 0.3em;
+}
+
+td.replays a:last-child {
+	margin-right: 0;
+}
+
 td.game {
 	text-align: left;
 }
@@ -214,9 +226,17 @@ td.spoiler {
 	color: transparent;
 }
 
-td.spoiler:hover, span.spoiler:focus {
+td.spoiler a {
+	color: transparent;
+}
+
+td.spoiler:hover, td.spoiler:focus-within, span.spoiler:focus {
 	background-color: transparent;
 	color: inherit;
+}
+
+td.spoiler:hover a, td.spoiler:focus-within a {
+	color: var(--color_light0);
 }
 
 

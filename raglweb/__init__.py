@@ -168,7 +168,7 @@ def playoffs():
     db = _db_get()
     games = _get_games(db, "playoff_outcomes", order="ASC")
 
-    outcomes = [PlayoffOutcome((g["p0_id"], g["p0"]), (g["p1_id"], g["p1"])) for g in games]
+    outcomes = [PlayoffOutcome((g["p0_id"], g["p0"]), (g["p1_id"], g["p1"]), g["hash"]) for g in games]
 
     cur = db.execute("SELECT label, bestof FROM playoffs")
     playoffs = cur.fetchall()
