@@ -45,6 +45,13 @@ Divisions:
         - [ 9372, ERWARLORD ]
         - [ 25670, Gacid ]
 
+Playoffs:
+    Masters Tiebreaker:
+        bestof: 3
+        players:
+            - 6748 # Orb
+            - 15899 # Tux
+
 Forfeit:
     - 18359 # goldie
     - 8869 # Sigil
