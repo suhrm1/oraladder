@@ -14,7 +14,7 @@ RELEASE = "playtest-20261026"
 RELEASE_URL = "https://github.com/OpenRA/OpenRA/releases/tag/" + RELEASE
 SCHEDULE_URL = "https://forum.openra.net/viewtopic.php?t=22266"
 RULES_URL = "https://forum.openra.net/viewtopic.php?t=22257"
-PRIZE_POOL = "tbd"
+PRIZE_POOL = "116 EUR"
 DISCORD_URL = "https://discord.gg/99zBDuS"
 DISCORD_NAME = "Red Alert Competitive Discord"
 GAMES_PER_MATCH = 2
