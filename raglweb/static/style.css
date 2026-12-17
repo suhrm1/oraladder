@@ -294,3 +294,105 @@ footer ul.links {
 footer ul.links li {
 	padding: 4px 0;
 }
+
+/* Interactive playoff bracket */
+.bracket-scroll {
+	overflow-x: auto;
+	margin: 1em 0;
+}
+
+svg.bracket {
+	display: block;
+	margin: 0 auto;
+	min-width: 900px;
+	max-width: 100%;
+	height: auto;
+}
+
+.bracket-box {
+	fill: var(--color_content);
+	stroke: var(--color_hl);
+	stroke-width: 1.5;
+	cursor: pointer;
+}
+
+.bracket-match:hover .bracket-box,
+.bracket-match:focus .bracket-box,
+.bracket-match:focus-within .bracket-box {
+	stroke: var(--color_light0);
+}
+
+.bracket-match-id {
+	fill: var(--color_text1);
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.bracket-match-round {
+	fill: #9a9a9a;
+	font-size: 10px;
+}
+
+.bracket-slot {
+	fill: var(--color_text0);
+	font-size: 12px;
+}
+
+.bracket-score,
+.bracket-replays {
+	opacity: 0;
+}
+
+.bracket-score {
+	fill: var(--color_light1);
+	font-size: 12px;
+}
+
+.bracket-hint {
+	fill: #7a7a7a;
+	font-size: 9px;
+	opacity: 1;
+}
+
+.bracket-match.revealed .bracket-hint {
+	opacity: 0;
+}
+
+.bracket-match.revealed .bracket-score,
+.bracket-match.revealed .bracket-replays {
+	opacity: 1;
+}
+
+.bracket-match.revealed .bracket-row.winner .bracket-slot {
+	fill: var(--color_light1);
+	font-weight: bold;
+}
+
+.bracket-replays {
+	pointer-events: none;
+}
+
+.bracket-match.revealed .bracket-replays {
+	pointer-events: auto;
+}
+
+.bracket-replays text {
+	fill: var(--color_light0);
+	font-size: 12px;
+}
+
+.bracket-replays a:hover text,
+.bracket-replays a:focus text {
+	fill: var(--color_light1);
+}
+
+.bracket-link {
+	fill: none;
+	stroke: var(--color_hl);
+	stroke-width: 1.5;
+}
+
+.bracket-link.active {
+	stroke: var(--color_light0);
+	stroke-width: 2.5;
+}

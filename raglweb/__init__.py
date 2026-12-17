@@ -32,6 +32,7 @@ from flask import (
 )
 
 from .forfeit_games import get_player_forfeit_games
+from .bracket import DEFAULT_BRACKET, build_bracket
 from .playoffs import get_playoff2, get_playoff4, PlayoffOutcome
 from .announcements import get_announcements
 from .standings import compute_standings
@@ -77,10 +78,7 @@ app = create_app()
 cfg = app.config
 
 
-@app.route("/")
-def scoreboards():
-    db = _db_get()
-
+def _get_standings(db):
     players = db.execute("""
         SELECT
             profile_id,
@@ -96,7 +94,7 @@ def scoreboards():
     forfeit_games = db.execute("SELECT profile_id0, profile_id1 FROM forfeit_games").fetchall()
     strike_counts = get_strike_stats(db)
 
-    scoreboards = compute_standings(
+    return compute_standings(
         players,
         outcomes,
         forfeit_games,
@@ -104,6 +102,13 @@ def scoreboards():
         app.config["GAMES_PER_MATCH"],
         app.config.get("STRIKE_LIMIT", 3),
     )
+
+
+@app.route("/")
+def scoreboards():
+    db = _db_get()
+
+    scoreboards = _get_standings(db)
 
     for rows in scoreboards.values():
         for row in rows:
@@ -163,12 +168,52 @@ def _get_games(db, outcomes_table, order="DESC"):
     return games
 
 
+def _get_playoff_seeds(db):
+    """Map bracket slot names to players using completed division standings."""
+    seeds = {}
+    standings = _get_standings(db)
+    completed = {}
+    for division, rows in standings.items():
+        eligible = [row for row in rows if row["eligible"]]
+        completed[division] = bool(eligible) and all(row["played"] >= row["max_matches"] for row in eligible)
+        if not completed[division]:
+            continue
+        for row in eligible:
+            seeds[f"{division} {row['row_id']}"] = (row["profile_id"], row["name"])
+
+    cur = db.execute("""
+        SELECT po.label, pp.profile_id, p.profile_name, p.division
+        FROM playoff_playersets pp
+        JOIN playoffs po ON po.label = pp.playoff_id
+        LEFT JOIN players p ON p.profile_id = pp.profile_id
+        WHERE LOWER(po.label) LIKE '%tiebreaker%'
+        ORDER BY pp.rowid
+        """)
+    tiebreakers = {}
+    for row in cur:
+        tiebreakers.setdefault(row["label"], []).append(row)
+    cur.close()
+
+    chosen = next(
+        (players for label, players in tiebreakers.items() if "masters" in label.lower()),
+        None,
+    )
+    if chosen is None and tiebreakers:
+        chosen = next(iter(tiebreakers.values()))
+    if chosen and all(completed.get(row["division"], False) for row in chosen):
+        for index, row in enumerate(chosen[:2]):
+            seeds[f"TB{index + 1}"] = (row["profile_id"], row["profile_name"])
+
+    return seeds
+
+
 @app.route("/playoffs")
 def playoffs():
     db = _db_get()
     games = _get_games(db, "playoff_outcomes", order="ASC")
 
     outcomes = [PlayoffOutcome((g["p0_id"], g["p0"]), (g["p1_id"], g["p1"]), g["hash"]) for g in games]
+    bracket_outcomes = list(outcomes)
 
     cur = db.execute("SELECT label, bestof FROM playoffs")
     playoffs = cur.fetchall()
@@ -206,7 +251,18 @@ def playoffs():
             )
         )
 
-    return render_template("playoffs.html", cfg=cfg, games=games, playoffs=playoffs_data)
+    bracket = None
+    if app.config.get("SHOW_PLAYOFF_BRACKET", True) and (playoffs or games):
+        bracket_spec = app.config.get("PLAYOFF_BRACKET", DEFAULT_BRACKET)
+        bracket = build_bracket(bracket_outcomes, _get_playoff_seeds(db), bracket_spec)
+
+    return render_template(
+        "playoffs.html",
+        cfg=cfg,
+        games=games,
+        playoffs=playoffs_data,
+        bracket=bracket,
+    )
 
 
 @app.route("/games")

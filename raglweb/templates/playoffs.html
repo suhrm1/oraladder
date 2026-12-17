@@ -12,9 +12,58 @@
 </div>
 {% endif %}
 
-{% if playoffs %}
+{% if playoffs or bracket %}
 
-<p class="scoreboard-hint">Playoff information is hidden by default to avoid spoilers. Click a stage to reveal it.</p>
+<p class="scoreboard-hint">Playoff information is hidden by default to avoid spoilers. Click a stage or a bracket match to reveal it.</p>
+
+{% if bracket %}
+<h2>Playoff Bracket</h2>
+<p class="scoreboard-hint">Click a match to reveal its score and winner. Qualifier names appear once all of that division's games are completed; later rounds update automatically.</p>
+<div class="bracket-scroll">
+	<svg class="bracket" viewBox="0 0 {{ bracket.width }} {{ bracket.height }}" role="group" aria-label="RAGL playoff bracket">
+		<g class="bracket-links">
+			{%- for link in bracket.links %}
+			<path class="bracket-link" data-from="{{ link.from }}" data-kind="{{ link.kind }}" d="{{ link.d }}" />
+			{%- endfor %}
+		</g>
+		{%- for match in bracket.matches %}
+		<g class="bracket-match"
+		   data-match="{{ match.id }}"
+		   data-result="{{ match.result_text }}"
+		   data-player0-name="{{ match.player0.name if match.player0 else '' }}"
+		   data-player1-name="{{ match.player1.name if match.player1 else '' }}"
+		   data-winner="{{ match.winner_index if match.winner_index is not none else -1 }}"
+		   data-feeds='{{ match.feeds | tojson }}'
+		   tabindex="0"
+		   role="button"
+		   aria-expanded="false"
+		   aria-label="Reveal result for {{ match.id }}">
+			<title>{{ match.round_label }} (BO{{ match.bestof }}) - click to reveal</title>
+			<rect class="bracket-box" x="{{ match.x }}" y="{{ match.y }}" width="{{ match.width }}" height="{{ match.height }}" rx="6" />
+			<text class="bracket-match-id" x="{{ match.x + 12 }}" y="{{ match.y + 18 }}">{{ match.id }}</text>
+			<text class="bracket-match-round" x="{{ match.x + 46 }}" y="{{ match.y + 18 }}">{{ match.round_short }} - BO{{ match.bestof }}</text>
+			{%- for index in [0, 1] %}
+			<g class="bracket-row{% if match.winner_index == index %} winner{% endif %}" data-row="{{ match.id }}:{{ index }}">
+				<text class="bracket-slot" x="{{ match.x + 12 }}" y="{{ match.y + match.row_y[index] }}">{{ match['slot' ~ index ~ '_display'] }}</text>
+				<text class="bracket-score" x="{{ match.x + match.width - 40 }}" y="{{ match.y + match.row_y[index] }}" text-anchor="end">{{ match['score' ~ index] if match.has_result else '–' }}</text>
+			</g>
+			{%- endfor %}
+			{%- if match.replays %}
+			<g class="bracket-replays">
+				{%- for replay_hash in match.replays %}
+				<a href="{{ url_for('replay_playoff', replay_hash=replay_hash) }}" aria-label="Download game {{ loop.index }}">
+					<text x="{{ match.x + match.width - 14 - (loop.index - 1) * 16 }}" y="{{ match.y + 18 }}">↓</text>
+				</a>
+				{%- endfor %}
+			</g>
+			{%- endif %}
+			<text class="bracket-hint" x="{{ match.x + match.width - 12 }}" y="{{ match.y + 70 }}" text-anchor="end">click to reveal</text>
+		</g>
+		{%- endfor %}
+	</svg>
+</div>
+<script src="{{ url_for('static', filename='bracket.js') }}" defer></script>
+{% endif %}
 
 {%- for playoff in playoffs %}
 <details class="scoreboard">

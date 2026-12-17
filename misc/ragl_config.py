@@ -22,6 +22,11 @@ STRIKE_LIMIT = 3
 GAME_SERVER_NAMING_PATTERN = "[RAGL.org] Red Alert Global League Server"
 # PLAYOFF_SCHEMA_IMG = "tdgl_format_s03.png"
 
+# The interactive bracket layout/results graph lives in raglweb/bracket.py.
+# Override it here with a PLAYOFF_BRACKET dict to customise rounds or BO lengths.
+# Set to False to suppress the bracket on the playoffs page.
+SHOW_PLAYOFF_BRACKET = True
+
 
 # Used by the Makefile to extract a value
 if __name__ == "__main__":
