@@ -4,32 +4,14 @@
 #
 # NB: run from project root directory (not within ".docker" directory)
 
-#
-# 0. prepare Dockerfile
-#
-cp .docker/Dockerfile* .
+set -eu
 
-#
-# 1. Build base image
-#
-docker build -t oraladder/base:latest -f Dockerfile_base .
+export DOCKER_BUILDKIT=${DOCKER_BUILDKIT:-1}
 
-#
-# 2. Build RAGL image
-#
-docker build -t oraladder/ragl:latest -f Dockerfile_ragl .
+# RAGL image is self-contained (no base image dependency).
+docker build -t oraladder/ragl:latest -f .docker/Dockerfile_ragl .
 
-#
-# 3. Build TDGL image
-#
-docker build -t oraladder/ragl:latest -f Dockerfile_tdgl .
-
-#
-# 4. Build OpenRA ladder image
-#
-docker build -t oraladder/ladder:latest -f Dockerfile_ladder .
-
-#
-# Cleanup
-#
-rm Dockerfile*
+# Optional / legacy images:
+# docker build -t oraladder/tdgl:latest -f .docker/Dockerfile_tdgl .
+# docker build -t oraladder/base:latest -f .docker/Dockerfile_base .
+# docker build -t oraladder/ladder:latest -f .docker/Dockerfile_ladder .
