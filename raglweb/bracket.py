@@ -66,7 +66,7 @@ DEFAULT_BRACKET = {
             "id": "QF",
             "label": "Quarter Finals",
             "short_label": "Quarter Finals",
-            "bestof": 5,
+            "bestof": 7,
             "layout": {"x": 280, "y": 20, "dy": 120},
             "matches": [
                 {"id": "QF1", "slots": ["Masters 1", "Recruits 1"], "winner_slot": "S1"},
@@ -79,7 +79,7 @@ DEFAULT_BRACKET = {
             "id": "SF",
             "label": "Semi Finals",
             "short_label": "Semi Finals",
-            "bestof": 5,
+            "bestof": 7,
             "layout": {"x": 550, "y": 80, "dy": 240},
             "matches": [
                 {
@@ -100,7 +100,7 @@ DEFAULT_BRACKET = {
             "id": "BR",
             "label": "Bronze Match",
             "short_label": "Bronze Match",
-            "bestof": 5,
+            "bestof": 7,
             "layout": {"x": 820, "y": 420},
             "matches": [
                 {"id": "BR", "slots": ["B1", "B2"]},
@@ -110,7 +110,7 @@ DEFAULT_BRACKET = {
             "id": "F",
             "label": "Final",
             "short_label": "Final",
-            "bestof": 5,
+            "bestof": 7,
             "layout": {"x": 820, "y": 180},
             "matches": [
                 {"id": "F", "slots": ["F1", "F2"]},
