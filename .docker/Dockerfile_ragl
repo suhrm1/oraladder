@@ -1,7 +1,44 @@
-FROM oraladder/base:latest
+# syntax=docker/dockerfile:1
+FROM python:3.11
 
-RUN make initragldev
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
-RUN . venv/bin/activate && pip install gunicorn
+RUN useradd -m -s /bin/bash openra \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends make curl ca-certificates sqlite3 \
+    && rm -rf /var/lib/apt/lists/*
 
+WORKDIR /home/openra/oraladder
+
+# Install Python dependencies first (cached unless requirements.txt changes).
+COPY requirements.txt ./
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -m venv venv \
+    && venv/bin/pip install --upgrade pip \
+    && venv/bin/pip install -r requirements.txt gunicorn
+
+# Copy only files needed to build/install the RAGL web app.
+COPY Makefile MANIFEST.in setup.py LICENSE ./
+COPY laddertools ./laddertools
+COPY misc ./misc
+COPY raglweb ./raglweb
+COPY laddermaps ./laddermaps
+COPY ladderweb ./ladderweb
+
+# Install the project without re-resolving/re-downloading dependencies.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    venv/bin/pip install -e . --no-deps
+
+# Build map pack + initialize dev DB/config.
+# - venv already exists, so Makefile won't reinstall pip deps.
+# - /tmp/ora-mapstool cache avoids re-downloading map files across rebuilds.
+RUN --mount=type=cache,target=/tmp/ora-mapstool \
+    make initragldev \
+    && chown -R openra:openra /home/openra/oraladder
+
+USER openra
+
+EXPOSE 8000
 CMD ["venv/bin/gunicorn", "-b", "0.0.0.0:8000", "raglweb:app"]

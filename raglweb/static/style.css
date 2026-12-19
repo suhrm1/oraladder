@@ -58,6 +58,50 @@ table {
 	text-align: center;
 }
 
+form.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 1em;
+	align-items: center;
+	justify-content: center;
+	margin: 1em 0;
+}
+
+form.filters label {
+	display: flex;
+	gap: 0.4em;
+	align-items: center;
+}
+
+form.filters select,
+form.filters input {
+	font: inherit;
+	color: var(--color_text0);
+	background-color: var(--color_content);
+	border: 1px solid var(--color_hl);
+	padding: 0.3em 0.5em;
+}
+
+form.filters input {
+	min-width: 12em;
+}
+
+form.filters button,
+form.filters a {
+	font: inherit;
+	color: var(--color_text0);
+	background-color: var(--color_hl);
+	border: 1px solid var(--color_hl);
+	padding: 0.3em 0.8em;
+	cursor: pointer;
+}
+
+form.filters button:hover,
+form.filters a:hover {
+	background-color: var(--color_thead);
+	color: var(--color_text1);
+}
+
 h1 {
 	font-size: 2em;
 	text-align: center;
@@ -65,6 +109,36 @@ h1 {
 
 h2 {
 	border-bottom: 1px solid;
+}
+
+p.scoreboard-hint {
+	font-style: italic;
+	text-align: center;
+}
+
+details.scoreboard {
+	margin: 1em 0;
+}
+
+details.scoreboard > summary {
+	border-bottom: 1px solid;
+	cursor: pointer;
+	font-size: 1.5em;
+	font-weight: bold;
+	padding: 0.2em 0;
+	user-select: none;
+}
+
+details.scoreboard > summary:hover {
+	color: var(--color_light1);
+}
+
+details.scoreboard > summary::marker {
+	color: var(--color_light0);
+}
+
+details.scoreboard[open] > summary {
+	margin-bottom: 0.5em;
 }
 
 h1::before, h1::after {
@@ -119,6 +193,18 @@ td.map {
 	text-align: left;
 }
 
+td.replays {
+	white-space: nowrap;
+}
+
+td.replays a {
+	margin-right: 0.3em;
+}
+
+td.replays a:last-child {
+	margin-right: 0;
+}
+
 td.game {
 	text-align: left;
 }
@@ -131,14 +217,26 @@ td.status {
 	text-align: left;
 }
 
+td.strikes {
+	text-align: center;
+}
+
 td.spoiler {
 	background-color: black;
 	color: transparent;
 }
 
-td.spoiler:hover, span.spoiler:focus {
+td.spoiler a {
+	color: transparent;
+}
+
+td.spoiler:hover, td.spoiler:focus-within, span.spoiler:focus {
 	background-color: transparent;
 	color: inherit;
+}
+
+td.spoiler:hover a, td.spoiler:focus-within a {
+	color: var(--color_light0);
 }
 
 
@@ -176,4 +274,125 @@ div.announcement {
     background-color: var(--color_hl);
     color: var(--color_text0);
     width: fit-content;
+}
+
+footer {
+	clear: both;
+	margin-top: 2em;
+	padding-top: 0.5em;
+	border-top: 1px solid var(--color_hl);
+	font-size: 0.8em;
+	color: #909090;
+	text-align: center;
+}
+
+footer ul.links {
+	list-style-type: none;
+	padding-left: 0;
+}
+
+footer ul.links li {
+	padding: 4px 0;
+}
+
+/* Interactive playoff bracket */
+.bracket-scroll {
+	overflow-x: auto;
+	margin: 1em 0;
+}
+
+svg.bracket {
+	display: block;
+	margin: 0 auto;
+	min-width: 900px;
+	max-width: 100%;
+	height: auto;
+}
+
+.bracket-box {
+	fill: var(--color_content);
+	stroke: var(--color_hl);
+	stroke-width: 1.5;
+	cursor: pointer;
+}
+
+.bracket-match:hover .bracket-box,
+.bracket-match:focus .bracket-box,
+.bracket-match:focus-within .bracket-box {
+	stroke: var(--color_light0);
+}
+
+.bracket-match-id {
+	fill: var(--color_text1);
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.bracket-match-round {
+	fill: #9a9a9a;
+	font-size: 10px;
+}
+
+.bracket-slot {
+	fill: var(--color_text0);
+	font-size: 12px;
+}
+
+.bracket-score,
+.bracket-replays {
+	opacity: 0;
+}
+
+.bracket-score {
+	fill: var(--color_light1);
+	font-size: 12px;
+}
+
+.bracket-hint {
+	fill: #7a7a7a;
+	font-size: 9px;
+	opacity: 1;
+}
+
+.bracket-match.revealed .bracket-hint {
+	opacity: 0;
+}
+
+.bracket-match.revealed .bracket-score,
+.bracket-match.revealed .bracket-replays {
+	opacity: 1;
+}
+
+.bracket-match.revealed .bracket-row.winner .bracket-slot {
+	fill: var(--color_light1);
+	font-weight: bold;
+}
+
+.bracket-replays {
+	pointer-events: none;
+}
+
+.bracket-match.revealed .bracket-replays {
+	pointer-events: auto;
+}
+
+.bracket-replays text {
+	fill: var(--color_light0);
+	font-size: 12px;
+}
+
+.bracket-replays a:hover text,
+.bracket-replays a:focus text {
+	fill: var(--color_light1);
+}
+
+.bracket-link {
+	fill: none;
+	stroke: var(--color_hl);
+	stroke-width: 1.5;
+}
+
+.bracket-link.active {
+	stroke: var(--color_light0);
+	stroke-width: 2.5;
 }
