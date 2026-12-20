@@ -20,6 +20,9 @@ import os.path as op
 import sqlite3
 from datetime import date, datetime, timedelta
 
+import io
+import zipfile
+
 from flask import (
     Flask,
     abort,
@@ -207,9 +210,7 @@ def _get_playoff_seeds(db):
     return seeds
 
 
-@app.route("/playoffs")
-def playoffs():
-    db = _db_get()
+def _compute_playoffs(db):
     games = _get_games(db, "playoff_outcomes", order="ASC")
 
     outcomes = [PlayoffOutcome((g["p0_id"], g["p0"]), (g["p1_id"], g["p1"]), g["hash"]) for g in games]
@@ -220,7 +221,6 @@ def playoffs():
     cur.close()
 
     playoffs_data = []
-
     for playoff in playoffs:
         cur = db.execute(
             """
@@ -251,8 +251,22 @@ def playoffs():
             )
         )
 
+    game_info = {o.replay_hash: (o.category, o.match_title) for o in bracket_outcomes if o.replay_hash and o.category}
+    for game in games:
+        info = game_info.get(game["hash"])
+        game["stage"] = info[0] if info else ""
+        game["match_title"] = info[1] if info else ""
+
+    return games, playoffs, playoffs_data, bracket_outcomes
+
+
+@app.route("/playoffs")
+def playoffs():
+    db = _db_get()
+    games, playoffs_rows, playoffs_data, bracket_outcomes = _compute_playoffs(db)
+
     bracket = None
-    if app.config.get("SHOW_PLAYOFF_BRACKET", True) and (playoffs or games):
+    if app.config.get("SHOW_PLAYOFF_BRACKET", True) and (playoffs_rows or games):
         bracket_spec = app.config.get("PLAYOFF_BRACKET", DEFAULT_BRACKET)
         bracket = build_bracket(bracket_outcomes, _get_playoff_seeds(db), bracket_spec)
 
@@ -521,6 +535,12 @@ def _get_replay_row(db, replay_hash, outcomes_table):
     return row
 
 
+def _playoff_prefix():
+    season = app.config["SEASON"]
+    league = app.config["LEAGUE_TITLE_SHORT"]
+    return f"{league}-S{season:02d}-PLAYOFF-"
+
+
 def _send_replay(row, prefix):
     if row is None:
         abort(404)
@@ -529,12 +549,6 @@ def _send_replay(row, prefix):
         abort(404)
     attachment_filename = prefix + op.basename(fullpath)
     return send_file(fullpath, as_attachment=True, download_name=attachment_filename)
-
-
-def _playoff_prefix():
-    season = app.config["SEASON"]
-    league = app.config["LEAGUE_TITLE_SHORT"]
-    return f"{league}-S{season:02d}-PLAYOFF-"
 
 
 @app.route("/replay/<replay_hash>")
@@ -560,3 +574,65 @@ def replay_playoff(replay_hash):
     db = _db_get()
     row = _get_replay_row(db, replay_hash, "playoff_outcomes")
     return _send_replay(row, _playoff_prefix())
+
+
+def _slugify(value):
+    cleaned = "".join(ch if ch.isalnum() else "-" for ch in value.lower())
+    parts = [part for part in cleaned.split("-") if part]
+    return "-".join(parts) or "match"
+
+
+@app.route("/playoff_replays/<playoff_label>/<int:p0_id>/<int:p1_id>.zip")
+def playoff_replays(playoff_label, p0_id, p1_id):
+    db = _db_get()
+    _, _, playoffs_data, _ = _compute_playoffs(db)
+
+    selected = None
+    for playoff in playoffs_data:
+        if playoff["label"] != playoff_label:
+            continue
+        for matchup in playoff["matchups"]:
+            category, _markers, (p0, p1), _scores, replay_hashes = matchup
+            ids = {p0[0], p1[0]}
+            if ids == {p0_id, p1_id}:
+                selected = (playoff, category, p0, p1, replay_hashes)
+                break
+        if selected:
+            break
+
+    if selected is None:
+        abort(404)
+
+    playoff, category, p0, p1, replay_hashes = selected
+    replay_hashes = [h for h in replay_hashes if h]
+    if not replay_hashes:
+        abort(404)
+
+    rows = []
+    for replay_hash in replay_hashes:
+        row = _get_replay_row(db, replay_hash, "playoff_outcomes")
+        if row is None or not op.isfile(row["filename"]):
+            abort(404)
+        rows.append(row)
+
+    bestof = int(playoff["bestof"])
+    padded = list(rows)
+    while len(padded) < bestof:
+        padded.append(rows[-1])
+
+    prefix = _playoff_prefix()
+    match_slug = _slugify(f"{playoff_label}-{category}-{p0[1]}-vs-{p1[1]}")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for index, row in enumerate(padded, start=1):
+            ext = op.splitext(row["filename"])[1] or ".orarep"
+            arcname = f"{prefix}{match_slug}-game{index}{ext}"
+            zf.write(row["filename"], arcname=arcname)
+    buf.seek(0)
+
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=f"{prefix}{match_slug}.zip",
+        mimetype="application/zip",
+    )

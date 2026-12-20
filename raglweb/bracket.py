@@ -174,7 +174,8 @@ def build_bracket(outcomes, seeds, spec=None):
             replays = []
 
             if all(players):
-                score[0], score[1], replays = _extract_records(records, players[0][0], players[1][0], bestof)
+                score[0], score[1], consumed = _extract_records(records, players[0][0], players[1][0], bestof)
+                replays = [record.replay_hash for record in consumed if record.replay_hash]
 
             winner_index = None
             if win_score in score:
