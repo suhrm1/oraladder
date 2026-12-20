@@ -52,6 +52,30 @@ Playoffs:
             - 6748 # Orb
             - 15899 # Tux
 
+    Quarterfinal 1:
+        bestof: 7
+        players:
+            - 19305 # Sir Ma1
+            - 18864 # fiwo Re1
+
+    Quarterfinal 2:
+        bestof: 7
+        players:
+            - 15899 # Tux Ma4
+            - 7304 # Upps Ma5
+
+    Quarterfinal 3:
+        bestof: 7
+        players:
+            - 6748 # Orb Ma3
+            - 15428 # bete Mi1
+
+    Quarterfinal 4:
+        bestof: 7
+        players:
+            - 6430 # Blackened Ma2
+            - 22545 # Stromberg Mi2
+
 Forfeit:
     - 18359 # goldie
     - 8869 # Sigil
