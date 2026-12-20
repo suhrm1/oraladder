@@ -73,9 +73,9 @@
 		<thead>
 			<tr>
 				<th>Match</th>
-				<th colspan=2>Player</th>
+				<th>Player</th>
 				<th>Score</th>
-				<th colspan=2>Player</th>
+				<th>Player</th>
 				<th>Replays</th>
 			</tr>
 		</thead>
@@ -83,11 +83,9 @@
 			{%- for category, (m0, m1), (p0, p1), (s0, s1), replays in playoff.matchups %}
 			<tr>
 				<td>{{ category }}</td>
-				<td{% if m0 %} class="spoiler"{% endif %}>{% if m0 %}{{ m0 }}{% endif %}</td>
 				<td class="player"><a href="{{ url_for('player', profile_id=p0[0]) }}">{{ p0[1] }}</a></td>
 				<td class="spoiler">{{ s0 }} - {{ s1 }}</td>
 				<td class="player"><a href="{{ url_for('player', profile_id=p1[0]) }}">{{ p1[1] }}</a></td>
-				<td{% if m1 %} class="spoiler"{% endif %}>{% if m1 %}{{ m1 }}{% endif %}</td>
 				<td class="replays">
 					<!-- Display per-game download button; hidden to avoid spoilers
 					{%- for replay_hash in replays %}
