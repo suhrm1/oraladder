@@ -239,9 +239,9 @@ def _compute_playoffs(db):
         if len(players) == 4:
             matchups = get_playoff4(playoff["bestof"], players, outcomes)
         elif len(players) == 2:
-            matchups = get_playoff2(playoff["bestof"], players, outcomes)
+            matchups = get_playoff2(playoff["bestof"], players, outcomes, label=playoff["label"])
         else:
-            assert False
+            continue
 
         playoffs_data.append(
             dict(
@@ -621,7 +621,8 @@ def playoff_replays(playoff_label, p0_id, p1_id):
         padded.append(rows[-1])
 
     prefix = _playoff_prefix()
-    match_slug = _slugify(f"{playoff_label}-{category}-{p0[1]}-vs-{p1[1]}")
+    stage = category if category and category != playoff_label else playoff_label
+    match_slug = _slugify(f"{stage}-{p0[1]}-vs-{p1[1]}")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for index, row in enumerate(padded, start=1):

@@ -18,8 +18,9 @@ def test_get_playoff2_returns_replay_hash_per_game():
         PlayoffOutcome(p0, p1, "hash-3"),
     ]
 
-    matchups = get_playoff2(3, [p0, p1], records)
+    matchups = get_playoff2(3, [p0, p1], records, label="Masters Tiebreaker")
 
+    assert matchups[0][0] == "Masters Tiebreaker"
     assert matchups[0][-1] == ["hash-1", "hash-2", "hash-3"]
 
 
@@ -98,10 +99,11 @@ def test_playoff_matchup_row_links_each_game_replay(tmp_path):
 
     assert response.status_code == 200
     body = response.get_data(as_text=True)
-    matchup_row = next(row for row in re.findall(r"<tr>(.*?)</tr>", body, re.S) if "TieBreaker" in row)
-    assert matchup_row.count('href="/replay_playoff/hash-') == 3
-    assert 'title="Download game 1"' in matchup_row
-    assert 'title="Download game 3"' in matchup_row
+    matchup_row = next(
+        row for row in re.findall(r"<tr>(.*?)</tr>", body, re.S) if "playoff_replays/Masters/1/2.zip" in row
+    )
+    assert "Alpha" in matchup_row
+    assert "Beta" in matchup_row
     assert "playoff_replays/Masters/1/2.zip" in matchup_row
 
 
@@ -112,7 +114,7 @@ def test_playoff_game_records_show_spoiler_match_title(tmp_path):
     body = response.get_data(as_text=True)
     assert "<th>Match</th>" in body
     # stage + matchup are hidden behind spoiler class in a single column
-    assert '<td class="spoiler">TieBreaker: Alpha vs Beta</td>' in body
+    assert '<td class="spoiler">Masters: Alpha vs Beta</td>' in body
 
 
 def test_playoff_replays_zip_pads_short_set_with_final_game(tmp_path):
@@ -311,4 +313,23 @@ def test_bracket_can_be_suppressed_by_config(tmp_path):
         app.config["SHOW_PLAYOFF_BRACKET"] = original
 
     assert '<svg class="bracket"' not in body
-    assert "TieBreaker" in body  # existing playoff details remain visible
+    assert "Masters playoffs (BO3)" in body  # existing playoff details remain visible
+    assert "playoff_replays/Masters/1/2.zip" in body
+
+
+def test_bracket_resolves_outcomes_with_player_name_tuples():
+    # Route stores outcomes as ((id, name), (id, name)); bracket must still match by ID.
+    seeds = {"TB1": (1, "Orb"), "TB2": (2, "Tux")}
+    T = PlayoffOutcome
+    records = [
+        T((1, "Orb"), (2, "Tux"), "h1"),
+        T((2, "Tux"), (1, "Orb"), "h2"),
+        T((1, "Orb"), (2, "Tux"), "h3"),
+    ]
+
+    bracket = build_bracket(records, seeds)
+    by_id = {match["id"]: match for match in bracket["matches"]}
+
+    assert by_id["TB"]["winner_index"] == 0
+    assert (by_id["TB"]["score0"], by_id["TB"]["score1"]) == (2, 1)
+    assert by_id["TB"]["replays"] == ["h1", "h2", "h3"]

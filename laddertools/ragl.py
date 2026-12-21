@@ -241,7 +241,9 @@ def _handle_extra_outcomes(c, outcomes, playoffs):
     for label, playoff_data in playoffs.items():
         bestof = playoff_data["bestof"]
         players = playoff_data["players"]
-        assert len(players) in (2, 4)
+        if len(players) not in (2, 4):
+            # Skip incomplete/WIP playoff definitions (e.g. placeholders in config).
+            continue
 
         players_sql = [(label, player_id) for player_id in players]
         c.executemany("INSERT OR IGNORE INTO playoff_playersets VALUES (?,?)", players_sql)

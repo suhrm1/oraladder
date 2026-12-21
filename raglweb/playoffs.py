@@ -6,17 +6,26 @@ class PlayoffOutcome:
         self.match_title = None
 
 
+def _pid(value):
+    """Normalize a player or profile-pair element to a profile ID."""
+    if isinstance(value, (tuple, list)):
+        return value[0]
+    return value
+
+
 def _extract_records(records, p0, p1, n):
     win_score = n // 2 + 1
+    p0_id, p1_id = _pid(p0), _pid(p1)
 
     consumed = []
     p0_wins, p1_wins = 0, 0
 
     for record in records:
-        if record.profile_pair == (p0, p1):
+        rp0_id, rp1_id = (_pid(v) for v in record.profile_pair)
+        if (rp0_id, rp1_id) == (p0_id, p1_id):
             p0_wins += 1
             consumed.append(record)
-        elif record.profile_pair == (p1, p0):
+        elif (rp0_id, rp1_id) == (p1_id, p0_id):
             p1_wins += 1
             consumed.append(record)
         else:
@@ -41,7 +50,7 @@ def _annotate(consumed, category, p0, p1):
     return [record.replay_hash for record in consumed if record.replay_hash]
 
 
-def get_playoff2(n, players, records):
+def get_playoff2(n, players, records, label="TieBreaker"):
     """best of N with 2 players"""
 
     p0, p1 = players
@@ -51,9 +60,9 @@ def get_playoff2(n, players, records):
         win_status = (_STAR, None) if p0_wins == win_score else (None, _STAR)
     else:
         win_status = (None, None)
-    replay_hashes = _annotate(consumed, "TieBreaker", p0, p1)
+    replay_hashes = _annotate(consumed, label, p0, p1)
     return [
-        ("TieBreaker", win_status, (p0, p1), (p0_wins, p1_wins), replay_hashes),
+        (label, win_status, (p0, p1), (p0_wins, p1_wins), replay_hashes),
     ]
 
 
